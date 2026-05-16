@@ -59,6 +59,42 @@ const orderbooks: Orderbooks = {
 	ETH: { bids: {}, asks: {}, lastTradedPrice: 1900, indexPrice: 1899.9 }
 }
 
+app.post("/signup", (req, res) => {
+	const { username, password } = req.body;
+	if (!username || !password) {
+		return res.status(400).json({ message: "username and password are required" });
+	}
+	const userExists = users.find(user => user.username == username);
+	if (userExists) {
+		return res.status(400).json({ message: "username already exists" });
+	}
+	const newUser = {
+		userId : users.length + 1,
+		username: username,
+		password: password,
+		collateral: {
+			available: 0,
+			locked: 0
+		},
+		positions: [],
+		orders:[]
+	}
+	users.push(newUser);
+	return res.status(201).json({ message: "user created successfully", userId: newUser.userId });
+}
+
+app.post("/signin", (req, res) => {
+	const { username, password } = req.body;
+	if (!username || !password) {
+		return res.status(400).json({ message: "username and password are required" });
+	}
+	const user = users.find(user => user.username == username && user.password == password);
+	if(!user) {
+		return res.status(401).json({ message: "invalid username or password" });
+	}
+	return res.status(200).json({ message: "signin successful", userId: user.userId });
+}
+
 app.listen(3000, () => {
 	console.log("server running on http://localhost:3000");
 });
